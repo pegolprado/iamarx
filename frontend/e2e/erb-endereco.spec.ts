@@ -9,7 +9,7 @@ test('Mapas ERB público: buscar endereço marca o ponto no mapa', async ({ page
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ hits: [{ label: 'Rua Vergueiro, 1571, Vila Mariana, São Paulo - SP', full: 'Rua Vergueiro, 1571, Vila Mariana, São Paulo - SP', lat: -23.5762, lon: -46.6404, precise: true }] }),
+      body: JSON.stringify({ hits: [{ label: 'Rua Vergueiro, 1571, Vila Mariana, São Paulo - SP', name: 'Rua Vergueiro, 1571', full: 'Rua Vergueiro, 1571, Vila Mariana, São Paulo - SP', lat: -23.5762, lon: -46.6404, precise: true }] }),
     }),
   )
   await page.goto('/erb')
@@ -27,8 +27,8 @@ test('Mapas ERB público: buscar endereço marca o ponto no mapa', async ({ page
   // coordenadas preenchidas automaticamente
   await expect(page.getByLabel('Latitude *')).toHaveValue('-23.576200')
   await expect(page.getByLabel('Longitude *')).toHaveValue('-46.640400')
-  // nome preenchido a partir do endereço
-  await expect(page.getByLabel('Nome *')).toHaveValue(/Vergueiro/)
+  // nome preenchido por padrão com rua e número
+  await expect(page.getByLabel('Nome *')).toHaveValue('Rua Vergueiro, 1571')
 
   await page.getByRole('button', { name: 'Salvar' }).click()
 

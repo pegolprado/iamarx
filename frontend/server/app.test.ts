@@ -145,6 +145,8 @@ describe('servidor de login', () => {
       // o resultado com número exato foi ordenado em primeiro e marcado como preciso
       expect(r.body.hits[0]).toMatchObject({ precise: true, lat: -23.5762, lon: -46.6404 })
       expect(r.body.hits[0].label).toContain('1571')
+      // nome padrão do ponto: rua e número
+      expect(r.body.hits[0].name).toBe('Rua Vergueiro, 1571')
       expect(fetchMock).toHaveBeenCalledOnce()
       // valida o tamanho do termo
       expect((await c.req('GET', '/api/geocode?q=ab')).status).toBe(400)

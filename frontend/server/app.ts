@@ -6,7 +6,7 @@
  */
 import { KEY_RE, newTotpSecret, passwordHash, randomToken, safeEqual, saltFor, type SessionPayload, signSession, totpVerify, verifySession, hmacHex } from './crypto'
 
-export const APP_VERSION = '3.15.0'
+export const APP_VERSION = '3.15.1'
 
 // ---------------------------------------------------------------- tipos mínimos do D1
 
@@ -643,8 +643,11 @@ route('GET', '/api/geocode', async (ctx) => {
       const road = a.road ?? a.pedestrian ?? a.footway ?? a.cycleway ?? ''
       const city = a.city ?? a.town ?? a.village ?? a.municipality ?? ''
       const neigh = a.suburb ?? a.neighbourhood ?? a.city_district ?? ''
-      const short = [road ? `${road}${house ? `, ${house}` : ''}` : h.name, neigh, city, a.state].filter(Boolean).join(', ')
-      return { label: short || String(h.display_name ?? ''), full: String(h.display_name ?? ''), lat: Number(h.lat), lon: Number(h.lon), precise, importance: Number(h.importance ?? 0) }
+      const streetNum = road ? `${road}${house ? `, ${house}` : ''}` : String(h.name ?? '')
+      const short = [streetNum, neigh, city, a.state].filter(Boolean).join(', ')
+      // nome padrão do ponto: rua e número
+      const name = streetNum || short
+      return { label: short || String(h.display_name ?? ''), name, full: String(h.display_name ?? ''), lat: Number(h.lat), lon: Number(h.lon), precise, importance: Number(h.importance ?? 0) }
     })
     .filter((h) => h.label && Number.isFinite(h.lat) && Number.isFinite(h.lon))
     // endereços com número exato primeiro; depois por relevância do Nominatim

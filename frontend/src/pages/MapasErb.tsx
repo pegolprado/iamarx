@@ -149,11 +149,13 @@ function MarkForm({ draft, onSave, onDelete, onClose }: { draft: Draft; onSave: 
     }
   }, [gq])
   const pickHit = (h: GeoHit) => {
+    // nome padrão do ponto: rua e número (campo `name`); mantém o nome que o usuário já tiver digitado
+    const def = (h.name || h.label.split(',').slice(0, 2).join(', ')).trim().slice(0, 80)
     setD((cur) => ({
       ...cur,
       latText: h.lat.toFixed(6),
       lonText: h.lon.toFixed(6),
-      mark: { ...cur.mark, label: cur.mark.label.trim() || h.label.split(',').slice(0, 2).join(',').trim().slice(0, 80) },
+      mark: { ...cur.mark, label: cur.mark.label.trim() || def },
     }))
     setGq(h.label.split(',')[0])
     setHits(null)
