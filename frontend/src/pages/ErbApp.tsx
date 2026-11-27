@@ -254,7 +254,6 @@ export function ErbApp({ initial }: { initial: SharedMap | null }) {
         onMapClick={onMapClick}
         onContext={onContext}
         onMark={onMark}
-        onMarkMove={(i, lat, lon) => setMarks(marks.map((x, j) => (j === i ? { ...x, lat, lon } : x)))}
         focus={focus}
         places={places}
         onCloseDetail={() => setSel(null)}

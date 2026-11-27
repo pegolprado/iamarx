@@ -6,7 +6,7 @@
  */
 import { KEY_RE, newTotpSecret, passwordHash, randomToken, safeEqual, saltFor, type SessionPayload, signSession, totpVerify, verifySession, hmacHex } from './crypto'
 
-export const APP_VERSION = '3.15.1'
+export const APP_VERSION = '3.15.2'
 
 // ---------------------------------------------------------------- tipos mínimos do D1
 
@@ -589,77 +589,6 @@ route('GET', '/api/erb/([A-Za-z0-9]{6,16})', async (ctx, [id]) => {
   const r = await ctx.env.DB.prepare('SELECT data FROM erb_maps WHERE id = ?').bind(id).first<{ data: string }>()
   if (!r) throw new HttpError(404, 'Mapa não encontrado ou expirado.')
   return { data: r.data }
-})
-
-// Busca de endereço (geocodificação) para marcar um ponto no mapa. Proxy do Nominatim/OpenStreetMap
-// com User-Agent próprio (exigido pela política de uso). Nada é gravado; só repassa o resultado.
-route('GET', '/api/geocode', async (ctx) => {
-  const q = new URL(ctx.req.url).searchParams.get('q')?.trim() ?? ''
-  if (q.length < 3 || q.length > 200) throw new HttpError(400, 'Informe um endereço (3 a 200 caracteres).')
-  const common = () => {
-    const p = new URLSearchParams({ format: 'jsonv2', addressdetails: '1', dedupe: '1', limit: '10', countrycodes: 'br' })
-    return p
-  }
-  const call = async (p: URLSearchParams): Promise<any[]> => {
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?${p.toString()}`, {
-      headers: { 'User-Agent': 'MARX-ERB/1.0 (+https://iamarx.com.br)', 'Accept-Language': 'pt-BR', Accept: 'application/json' },
-    })
-    if (!r.ok) throw new Error(String(r.status))
-    const arr = await r.json()
-    return Array.isArray(arr) ? arr : []
-  }
-  // número da casa: preferir o que está no fim ("Rua X 1805"); senão, um número isolado qualquer
-  const num = (q.match(/[\s,]+(\d{1,6})\s*$/) ?? q.match(/(?:^|\s)(\d{1,6})(?=\s|$)/))?.[1]
-  let raw: any[] = []
-  try {
-    if (num) {
-      // busca estruturada: o número no campo `street` aciona a localização/interpolação do número exato
-      const parts = q.split(',').map((s) => s.trim()).filter(Boolean)
-      const streetName = parts[0].replace(new RegExp(`(?:^|[\\s,])${num}(?=[\\s,]|$)`), ' ').replace(/\s+/g, ' ').trim()
-      const p = common()
-      p.set('street', `${num} ${streetName}`.trim())
-      if (parts[1]) p.set('city', parts[1])
-      raw = await call(p)
-      // sem número exato na resposta estruturada: completa com a busca livre
-      if (!raw.some((h) => h.address?.house_number)) {
-        const p2 = common()
-        p2.set('q', q)
-        raw = [...raw, ...(await call(p2))]
-      }
-    } else {
-      const p = common()
-      p.set('q', q)
-      raw = await call(p)
-    }
-  } catch {
-    throw new HttpError(502, 'Serviço de busca de endereço indisponível no momento.')
-  }
-  const seen = new Set<string>()
-  const hits = raw
-    .map((h) => {
-      const a = h.address ?? {}
-      const house = a.house_number ? String(a.house_number) : ''
-      const precise = !!house || h.addresstype === 'building' || ['building', 'house'].includes(String(h.type)) || String(h.class) === 'building'
-      const road = a.road ?? a.pedestrian ?? a.footway ?? a.cycleway ?? ''
-      const city = a.city ?? a.town ?? a.village ?? a.municipality ?? ''
-      const neigh = a.suburb ?? a.neighbourhood ?? a.city_district ?? ''
-      const streetNum = road ? `${road}${house ? `, ${house}` : ''}` : String(h.name ?? '')
-      const short = [streetNum, neigh, city, a.state].filter(Boolean).join(', ')
-      // nome padrão do ponto: rua e número
-      const name = streetNum || short
-      return { label: short || String(h.display_name ?? ''), name, full: String(h.display_name ?? ''), lat: Number(h.lat), lon: Number(h.lon), precise, importance: Number(h.importance ?? 0) }
-    })
-    .filter((h) => h.label && Number.isFinite(h.lat) && Number.isFinite(h.lon))
-    // endereços com número exato primeiro; depois por relevância do Nominatim
-    .sort((x, y) => Number(y.precise) - Number(x.precise) || y.importance - x.importance)
-    .filter((h) => {
-      const k = `${h.lat.toFixed(6)},${h.lon.toFixed(6)}`
-      if (seen.has(k)) return false
-      seen.add(k)
-      return true
-    })
-    .slice(0, 6)
-  return { hits }
 })
 
 // ---------------------------------------------------------------- entrada

@@ -121,7 +121,6 @@ export function LocationMap({
   marks,
   onMapClick,
   onMark,
-  onMarkMove,
   picking,
   onContext,
   layout = 'default',
@@ -149,8 +148,6 @@ export function LocationMap({
   marks?: MapMark[]
   onMapClick?: (lat: number, lon: number) => void
   onMark?: (i: number) => void
-  /** arrastar um ponto marcado para ajustar o local exato (ex.: número da rua) */
-  onMarkMove?: (i: number, lat: number, lon: number) => void
   /** modo "clique no mapa para marcar" */
   picking?: boolean
   /** botão direito / toque longo no mapa */
@@ -303,21 +300,14 @@ export function LocationMap({
         L.polygon(sector(k.lat, k.lon, k.az, dist, k.beam || beam), { color: c, weight: 1.2, opacity: 0.85, fillColor: c, fillOpacity: 0.16, interactive: false }).addTo(g)
         L.polyline([[k.lat, k.lon], dest(k.lat, k.lon, k.az, dist)], { color: '#ef4444', weight: 2.2, opacity: 0.95, interactive: false }).addTo(g)
       }
-      const mk = L.marker([k.lat, k.lon], { icon: markIcon(k), zIndexOffset: 1000, draggable: !!onMarkMove })
+      const mk = L.marker([k.lat, k.lon], { icon: markIcon(k), zIndexOffset: 1000 })
       if (k.kind === 'erb') mk.bindTooltip(esc(k.label), { permanent: true, direction: 'bottom', offset: [0, 10], className: 'erb-label' })
       // nome sempre visível ao lado do ponto
       else if (k.label) mk.bindTooltip(esc(k.label), { permanent: true, direction: 'bottom', offset: [0, 2], className: 'erb-label' })
       mk.on('click', () => onMark?.(i))
-      // arrastar para ajustar o local exato
-      if (onMarkMove) {
-        mk.on('dragend', () => {
-          const p = mk.getLatLng()
-          onMarkMove(i, p.lat, p.lng)
-        })
-      }
       mk.addTo(g)
     })
-  }, [marks, onMark, onMarkMove, radius, beam])
+  }, [marks, onMark, radius, beam])
   // área provável do alvo: interseção dos setores das ERBs marcadas (com azimute)
   useEffect(() => {
     const m = map.current
