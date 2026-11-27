@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Download, Eye, EyeOff, FileSpreadsheet, Info, MapPin, Pencil, Plus, RadioTower, Share2, Trash2 } from 'lucide-react'
+import { Download, Eye, EyeOff, FileSpreadsheet, Info, MapPin, Pencil, Plus, RadioTower, Search, Share2, Trash2 } from 'lucide-react'
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { LocationMap, MARK_COLOR_HEX, MARK_ICON_SVG, MARK_STYLE, markHex } from '../components/LocationMap'
@@ -9,6 +9,7 @@ import { Modal, Notice } from '../components/ui'
 import type { Tower } from '../engine/location'
 import { parseCoord, parseInput, type ParsedItem } from '../lib/coords'
 import { distinctDays, EMPTY_FILTER, type ErbTimeFilter, filterActive, filterPoints } from '../lib/erbFilter'
+import { geocode, type GeoHit } from '../lib/geocode'
 import { fmtDateTime, fmtInt } from '../lib/format'
 import { decryptMapOpen, encryptShare, MARK_COLORS, MARK_KINDS, type MapMark, type MarkColor, type MarkKind, type SharedMap, shareUrl, siteUrl, toKml } from '../lib/shareMap'
 
@@ -121,6 +122,42 @@ function MarkForm({ draft, onSave, onDelete, onClose }: { draft: Draft; onSave: 
     })
   }
   const num = (v: string) => (v.trim() === '' ? null : Number(v.replace(',', '.')))
+  // busca de endereço (geocodificação) → preenche as coordenadas
+  const [gq, setGq] = useState('')
+  const [hits, setHits] = useState<GeoHit[] | null>(null)
+  const [gbusy, setGbusy] = useState(false)
+  useEffect(() => {
+    const t = gq.trim()
+    if (t.length < 4) {
+      setHits(null)
+      return
+    }
+    const ac = new AbortController()
+    const id = setTimeout(async () => {
+      setGbusy(true)
+      try {
+        setHits(await geocode(t, ac.signal))
+      } catch (e: any) {
+        if (e?.name !== 'AbortError') setHits([])
+      } finally {
+        setGbusy(false)
+      }
+    }, 500)
+    return () => {
+      clearTimeout(id)
+      ac.abort()
+    }
+  }, [gq])
+  const pickHit = (h: GeoHit) => {
+    setD((cur) => ({
+      ...cur,
+      latText: h.lat.toFixed(6),
+      lonText: h.lon.toFixed(6),
+      mark: { ...cur.mark, label: cur.mark.label.trim() || h.label.split(',').slice(0, 2).join(',').trim().slice(0, 80) },
+    }))
+    setGq(h.label.split(',')[0])
+    setHits(null)
+  }
   return (
     <Modal open title={d.index === null ? 'Adicionar ao mapa' : 'Editar'} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3 text-sm">
@@ -149,9 +186,41 @@ function MarkForm({ draft, onSave, onDelete, onClose }: { draft: Draft; onSave: 
             </button>
           ))}
         </div>
+        <div className="block">
+          <span className="label flex items-center gap-1.5">
+            <Search className="h-3.5 w-3.5 text-accent" /> Buscar endereço
+          </span>
+          <div className="relative">
+            <input
+              autoFocus
+              className="w-full"
+              placeholder="Rua, número, bairro, cidade…"
+              value={gq}
+              onChange={(e) => setGq(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+            />
+            {(gbusy || hits) && (
+              <div className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-md border border-line bg-panel-2 shadow-xl">
+                {gbusy && <div className="px-3 py-2 text-xs text-muted">buscando…</div>}
+                {!gbusy && hits && hits.length === 0 && <div className="px-3 py-2 text-xs text-muted">nenhum endereço encontrado</div>}
+                {hits?.map((h, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => pickHit(h)}
+                    className="block w-full border-b border-line px-3 py-2 text-left text-[12.5px] last:border-0 hover:bg-accent/10"
+                  >
+                    {h.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <p className="mt-1 text-[11px] text-faint">Busca no OpenStreetMap. Escolha um resultado para preencher as coordenadas; depois ajuste o nome, o ícone e a cor.</p>
+        </div>
         <label className="block">
           <span className="label">Nome *</span>
-          <input autoFocus className="w-full" maxLength={80} value={m.label} onChange={(e) => set({ label: e.target.value })} />
+          <input className="w-full" maxLength={80} value={m.label} onChange={(e) => set({ label: e.target.value })} />
         </label>
         <div className="grid grid-cols-2 gap-2">
           <label className="block">
@@ -665,6 +734,7 @@ export function ErbMapsEditor({ initial, standalone }: { initial: SharedMap | nu
               <div className="absolute top-9 left-0 z-[700] w-56 rounded-[8px] border border-line-2 bg-glass p-1 text-[13px] shadow-lg">
                 {(
                   [
+                    ['Endereço (buscar)', () => setDraft(newDraft(null, null, 'local', marks.length + 1))],
                     ['Ponto (digitar)', () => setDraft(newDraft(null, null, 'outro', marks.length + 1))],
                     ['Antena / ERB (digitar)', () => setDraft(newDraft(null, null, 'erb', marks.length + 1))],
                     ['Ponto — tocar no mapa', () => setPicking('outro')],

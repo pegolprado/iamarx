@@ -6,7 +6,7 @@
  */
 import { KEY_RE, newTotpSecret, passwordHash, randomToken, safeEqual, saltFor, type SessionPayload, signSession, totpVerify, verifySession, hmacHex } from './crypto'
 
-export const APP_VERSION = '3.13.0'
+export const APP_VERSION = '3.14.0'
 
 // ---------------------------------------------------------------- tipos mínimos do D1
 
@@ -55,6 +55,8 @@ type User = {
 const SESSION_COOKIE = 'marx_session'
 const CSRF_COOKIE = 'marx_csrf'
 const MAX_BODY = 16 * 1024
+/** Teto do conteúdo de um link curto do Mapas ERB (comprimido/cifrado); abaixo do limite de linha do D1. */
+const ERB_MAX = 1_500_000
 const IP_WINDOW_S = 15 * 60
 const IP_MAX_FAILS = 30
 
@@ -149,11 +151,11 @@ class Res {
   }
 }
 
-async function readJson(req: Request): Promise<Record<string, any>> {
+async function readJson(req: Request, max = MAX_BODY): Promise<Record<string, any>> {
   const len = Number(req.headers.get('content-length') ?? 0)
-  if (len > MAX_BODY) throw new HttpError(413, 'Requisição grande demais')
+  if (len > max) throw new HttpError(413, 'Requisição grande demais')
   const text = await req.text()
-  if (text.length > MAX_BODY) throw new HttpError(413, 'Requisição grande demais')
+  if (text.length > max) throw new HttpError(413, 'Requisição grande demais')
   if (!text) return {}
   try {
     const v = JSON.parse(text)
@@ -567,9 +569,11 @@ const ERB_ID = () => {
   return [...r].map((x) => a[x % a.length]).join('')
 }
 route('POST', '/api/erb', async (ctx) => {
-  const b = await readJson(ctx.req)
+  // mapas grandes (ex.: extrato de 6 meses com muitas ERBs) precisam de corpo maior que o padrão;
+  // o conteúdo já vai comprimido/cifrado. Teto bem abaixo do limite de linha do D1 (~2 MB).
+  const b = await readJson(ctx.req, ERB_MAX + 4096)
   const data = typeof b.data === 'string' ? b.data : ''
-  if (!data || data.length > 300_000) throw new HttpError(400, 'Conteúdo do mapa ausente ou grande demais.')
+  if (!data || data.length > ERB_MAX) throw new HttpError(400, 'Conteúdo do mapa ausente ou grande demais.')
   for (let i = 0; i < 4; i++) {
     const id = ERB_ID()
     try {
@@ -585,6 +589,31 @@ route('GET', '/api/erb/([A-Za-z0-9]{6,16})', async (ctx, [id]) => {
   const r = await ctx.env.DB.prepare('SELECT data FROM erb_maps WHERE id = ?').bind(id).first<{ data: string }>()
   if (!r) throw new HttpError(404, 'Mapa não encontrado ou expirado.')
   return { data: r.data }
+})
+
+// Busca de endereço (geocodificação) para marcar um ponto no mapa. Proxy do Nominatim/OpenStreetMap
+// com User-Agent próprio (exigido pela política de uso). Nada é gravado; só repassa o resultado.
+route('GET', '/api/geocode', async (ctx) => {
+  const q = new URL(ctx.req.url).searchParams.get('q')?.trim() ?? ''
+  if (q.length < 3 || q.length > 200) throw new HttpError(400, 'Informe um endereço (3 a 200 caracteres).')
+  const u = new URL('https://nominatim.openstreetmap.org/search')
+  u.searchParams.set('format', 'jsonv2')
+  u.searchParams.set('addressdetails', '1')
+  u.searchParams.set('limit', '6')
+  u.searchParams.set('countrycodes', 'br')
+  u.searchParams.set('q', q)
+  let hits: any[] = []
+  try {
+    const r = await fetch(u, { headers: { 'User-Agent': 'MARX-ERB/1.0 (+https://iamarx.com.br)', 'Accept-Language': 'pt-BR', Accept: 'application/json' } })
+    if (!r.ok) throw new Error(String(r.status))
+    const arr = (await r.json()) as any[]
+    hits = (Array.isArray(arr) ? arr : [])
+      .map((h) => ({ label: String(h.display_name ?? ''), lat: Number(h.lat), lon: Number(h.lon), type: String(h.type ?? h.category ?? '') }))
+      .filter((h) => h.label && Number.isFinite(h.lat) && Number.isFinite(h.lon))
+  } catch {
+    throw new HttpError(502, 'Serviço de busca de endereço indisponível no momento.')
+  }
+  return { hits }
 })
 
 // ---------------------------------------------------------------- entrada

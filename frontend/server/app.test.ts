@@ -107,6 +107,35 @@ describe('servidor de login', () => {
     expect((await c.req('GET', '/api/erb/naoexiste123')).status).toBe(404)
   })
 
+  it('Mapas ERB: aceita mapa grande (extrato de meses) e recusa o que passa do teto', async () => {
+    await setupAdmin()
+    const c = new Client(env)
+    // ~400 KB: antes era bloqueado pelo limite de 16 KB; agora passa
+    const big = await c.req('POST', '/api/erb', { data: `z1.${'a'.repeat(400_000)}` }, { 'x-csrf-token': 'erb' })
+    expect(big.status).toBe(200)
+    expect((await c.req('GET', `/api/erb/${big.body.id}`)).body.data.length).toBe(400_003)
+    // acima do teto (~1,5 MB) é recusado
+    const huge = await c.req('POST', '/api/erb', { data: `z1.${'a'.repeat(1_600_000)}` }, { 'x-csrf-token': 'erb' })
+    expect(huge.status).toBe(413)
+  })
+
+  it('Geocodificação: proxy do endereço devolve os resultados do serviço de mapas', async () => {
+    await setupAdmin()
+    const c = new Client(env)
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify([{ display_name: 'Rua Vergueiro, 1571, Vila Mariana, São Paulo', lat: '-23.5762', lon: '-46.6404', type: 'road' }]), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    try {
+      const r = await c.req('GET', '/api/geocode?q=rua%20vergueiro%201571')
+      expect(r.status).toBe(200)
+      expect(r.body.hits[0]).toMatchObject({ label: expect.stringContaining('Vergueiro'), lat: -23.5762, lon: -46.6404 })
+      expect(fetchMock).toHaveBeenCalledOnce()
+      // valida o tamanho do termo
+      expect((await c.req('GET', '/api/geocode?q=ab')).status).toBe(400)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('funciona sem o cookie anti-CSRF (celular que não o guardou)', async () => {
     const c = new Client(env) // sem buscar /api/auth/csrf
     const r = await c.req('POST', '/api/auth/salt', { email: 'a@b.c' }, { 'x-csrf-token': 'marx', origin: 'https://iamarx.com.br', 'sec-fetch-site': 'same-origin' })

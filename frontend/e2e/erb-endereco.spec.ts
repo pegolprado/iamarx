@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test'
+
+// Busca de endereço no app público de ERBs: digitar um endereço, escolher o resultado,
+// e o ponto é marcado no mapa (com ícone e cor escolhidos). O geocode é interceptado para
+// não depender de rede externa no teste.
+test('Mapas ERB público: buscar endereço marca o ponto no mapa', async ({ page }) => {
+  test.setTimeout(90000)
+  await page.route('**/api/geocode**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ hits: [{ label: 'Rua Vergueiro, 1571, Vila Mariana, São Paulo - SP', lat: -23.5762, lon: -46.6404, type: 'road' }] }),
+    }),
+  )
+  await page.goto('/erb')
+  await page.click('button[aria-label="Abrir painel"]')
+  await page.getByRole('button', { name: /Adicionar/ }).click()
+  await page.getByText('Endereço (buscar)', { exact: true }).click()
+
+  // o formulário abre com a busca de endereço
+  await page.getByPlaceholder('Rua, número, bairro, cidade…').fill('rua vergueiro 1571')
+  // o resultado aparece e é selecionado
+  const hit = page.getByRole('button', { name: /Rua Vergueiro, 1571/ })
+  await expect(hit).toBeVisible({ timeout: 10000 })
+  await hit.click()
+
+  // coordenadas preenchidas automaticamente
+  await expect(page.getByLabel('Latitude *')).toHaveValue('-23.576200')
+  await expect(page.getByLabel('Longitude *')).toHaveValue('-46.640400')
+  // nome preenchido a partir do endereço
+  await expect(page.getByLabel('Nome *')).toHaveValue(/Vergueiro/)
+
+  await page.getByRole('button', { name: 'Salvar' }).click()
+
+  // o ponto aparece na lista e no mapa
+  await expect(page.getByText(/Vergueiro/).first()).toBeVisible()
+  await expect(page.locator('.leaflet-marker-icon, .leaflet-interactive').first()).toBeVisible({ timeout: 15000 })
+  // e gera o link da análise
+  await expect.poll(async () => page.getByLabel('Link desta análise').inputValue(), { timeout: 20000 }).toContain('#')
+})

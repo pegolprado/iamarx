@@ -353,6 +353,7 @@ export function ErbApp({ initial }: { initial: SharedMap | null }) {
                 <div className="absolute top-10 left-0 z-10 w-60 rounded-lg border border-gray-200 bg-[#fff] p-1 text-[13px] shadow-xl">
                   {(
                     [
+                      ['Endereço (buscar)', () => setDraft(newDraft(null, null, 'local', marks.length + 1))],
                       ['Ponto (digitar)', () => setDraft(newDraft(null, null, 'outro', marks.length + 1))],
                       ['Antena / ERB (digitar)', () => setDraft(newDraft(null, null, 'erb', marks.length + 1))],
                     ] as const
