@@ -37,4 +37,17 @@ test('Mapas ERB público: buscar endereço marca o ponto no mapa', async ({ page
   await expect(page.locator('.leaflet-marker-icon, .leaflet-interactive').first()).toBeVisible({ timeout: 15000 })
   // e gera o link da análise
   await expect.poll(async () => page.getByLabel('Link desta análise').inputValue(), { timeout: 20000 }).toContain('#')
+
+  // o pino é arrastável para ajustar o ponto exato; arrastar muda a coordenada (link muda)
+  const pin = page.locator('.leaflet-marker-draggable').first()
+  await expect(pin).toBeVisible({ timeout: 10000 })
+  const link1 = await page.getByLabel('Link desta análise').inputValue()
+  const box = await pin.boundingBox()
+  if (box) {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 90, box.y + 60, { steps: 8 })
+    await page.mouse.up()
+  }
+  await expect.poll(async () => page.getByLabel('Link desta análise').inputValue(), { timeout: 20000 }).not.toBe(link1)
 })

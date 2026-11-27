@@ -219,8 +219,8 @@ function MarkForm({ draft, onSave, onDelete, onClose }: { draft: Draft; onSave: 
             )}
           </div>
           <p className="mt-1 text-[11px] text-faint">
-            Inclua o número para cair no ponto exato (ex.: <span className="text-muted">Rua Vergueiro, 1571, São Paulo</span>). Busca no OpenStreetMap; escolha um resultado para
-            preencher as coordenadas e depois ajuste o nome, o ícone e a cor.
+            Inclua o número (ex.: <span className="text-muted">Rua Vergueiro, 1571, São Paulo</span>) para cair no ponto exato. Se o número não existir no mapa, o pino fica na rua —
+            depois de salvar, <span className="text-muted">arraste o pino no mapa</span> para o local certo. Busca no OpenStreetMap.
           </p>
         </div>
         <label className="block">
@@ -836,6 +836,7 @@ export function ErbMapsEditor({ initial, standalone }: { initial: SharedMap | nu
           onMapClick={onMapClick}
           onContext={onContext}
           onMark={onMark}
+          onMarkMove={(i, lat, lon) => setMarks(marks.map((x, j) => (j === i ? { ...x, lat, lon } : x)))}
           onCloseDetail={() => setSel(null)}
           detail={
             sel ? (

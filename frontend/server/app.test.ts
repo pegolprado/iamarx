@@ -138,6 +138,10 @@ describe('servidor de login', () => {
     try {
       const r = await c.req('GET', '/api/geocode?q=rua%20vergueiro%201571')
       expect(r.status).toBe(200)
+      // usou a busca estruturada com o número no campo street (aciona a localização do número exato)
+      const url = String(fetchMock.mock.calls[0][0])
+      expect(url).toContain('street=')
+      expect(decodeURIComponent(url)).toContain('1571')
       // o resultado com número exato foi ordenado em primeiro e marcado como preciso
       expect(r.body.hits[0]).toMatchObject({ precise: true, lat: -23.5762, lon: -46.6404 })
       expect(r.body.hits[0].label).toContain('1571')
