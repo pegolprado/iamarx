@@ -9,15 +9,15 @@ test('Mapas ERB público: buscar endereço marca o ponto no mapa', async ({ page
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ hits: [{ label: 'Rua Vergueiro, 1571, Vila Mariana, São Paulo - SP', lat: -23.5762, lon: -46.6404, type: 'road' }] }),
+      body: JSON.stringify({ hits: [{ label: 'Rua Vergueiro, 1571, Vila Mariana, São Paulo - SP', full: 'Rua Vergueiro, 1571, Vila Mariana, São Paulo - SP', lat: -23.5762, lon: -46.6404, precise: true }] }),
     }),
   )
   await page.goto('/erb')
   await page.click('button[aria-label="Abrir painel"]')
   await page.getByRole('button', { name: /Adicionar/ }).click()
-  await page.getByText('Endereço (buscar)', { exact: true }).click()
+  await page.getByText('Ponto (digitar)', { exact: true }).click()
 
-  // o formulário abre com a busca de endereço
+  // o formulário abre com a busca de endereço dentro da aba Ponto
   await page.getByPlaceholder('Rua, número, bairro, cidade…').fill('rua vergueiro 1571')
   // o resultado aparece e é selecionado
   const hit = page.getByRole('button', { name: /Rua Vergueiro, 1571/ })

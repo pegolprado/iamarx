@@ -122,12 +122,25 @@ describe('servidor de login', () => {
   it('Geocodificação: proxy do endereço devolve os resultados do serviço de mapas', async () => {
     await setupAdmin()
     const c = new Client(env)
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify([{ display_name: 'Rua Vergueiro, 1571, Vila Mariana, São Paulo', lat: '-23.5762', lon: '-46.6404', type: 'road' }]), { status: 200 }))
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify([
+            // rua sem número (menos preciso) vem primeiro na resposta do serviço…
+            { display_name: 'Rua Vergueiro, Vila Mariana, São Paulo', lat: '-23.57', lon: '-46.64', type: 'road', importance: 0.5, address: { road: 'Rua Vergueiro', city: 'São Paulo', state: 'SP' } },
+            // …mas o endereço com número exato deve ser priorizado
+            { display_name: 'Rua Vergueiro, 1571, Vila Mariana, São Paulo', lat: '-23.5762', lon: '-46.6404', type: 'house', importance: 0.4, address: { house_number: '1571', road: 'Rua Vergueiro', suburb: 'Vila Mariana', city: 'São Paulo', state: 'SP' } },
+          ]),
+          { status: 200 },
+        ),
+    )
     vi.stubGlobal('fetch', fetchMock)
     try {
       const r = await c.req('GET', '/api/geocode?q=rua%20vergueiro%201571')
       expect(r.status).toBe(200)
-      expect(r.body.hits[0]).toMatchObject({ label: expect.stringContaining('Vergueiro'), lat: -23.5762, lon: -46.6404 })
+      // o resultado com número exato foi ordenado em primeiro e marcado como preciso
+      expect(r.body.hits[0]).toMatchObject({ precise: true, lat: -23.5762, lon: -46.6404 })
+      expect(r.body.hits[0].label).toContain('1571')
       expect(fetchMock).toHaveBeenCalledOnce()
       // valida o tamanho do termo
       expect((await c.req('GET', '/api/geocode?q=ab')).status).toBe(400)

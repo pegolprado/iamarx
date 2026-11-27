@@ -5,7 +5,7 @@
  * User-Agent próprio. O endereço digitado é consultado no serviço público de mapas (como já
  * acontece com as imagens do mapa); nada é gravado em servidor.
  */
-export type GeoHit = { label: string; lat: number; lon: number; type: string }
+export type GeoHit = { label: string; full?: string; lat: number; lon: number; precise?: boolean }
 
 export async function geocode(q: string, signal?: AbortSignal): Promise<GeoHit[]> {
   const t = q.trim()

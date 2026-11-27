@@ -6,7 +6,7 @@
  */
 import { KEY_RE, newTotpSecret, passwordHash, randomToken, safeEqual, saltFor, type SessionPayload, signSession, totpVerify, verifySession, hmacHex } from './crypto'
 
-export const APP_VERSION = '3.14.0'
+export const APP_VERSION = '3.14.1'
 
 // ---------------------------------------------------------------- tipos mínimos do D1
 
@@ -599,7 +599,8 @@ route('GET', '/api/geocode', async (ctx) => {
   const u = new URL('https://nominatim.openstreetmap.org/search')
   u.searchParams.set('format', 'jsonv2')
   u.searchParams.set('addressdetails', '1')
-  u.searchParams.set('limit', '6')
+  u.searchParams.set('dedupe', '1')
+  u.searchParams.set('limit', '10')
   u.searchParams.set('countrycodes', 'br')
   u.searchParams.set('q', q)
   let hits: any[] = []
@@ -608,8 +609,21 @@ route('GET', '/api/geocode', async (ctx) => {
     if (!r.ok) throw new Error(String(r.status))
     const arr = (await r.json()) as any[]
     hits = (Array.isArray(arr) ? arr : [])
-      .map((h) => ({ label: String(h.display_name ?? ''), lat: Number(h.lat), lon: Number(h.lon), type: String(h.type ?? h.category ?? '') }))
+      .map((h) => {
+        const a = h.address ?? {}
+        // número exato: a ERB cai no ponto certo quando o endereço com número existe no mapa
+        const house = a.house_number ? String(a.house_number) : ''
+        const precise = !!house || h.addresstype === 'building' || ['building', 'house'].includes(String(h.type)) || String(h.class) === 'building'
+        const road = a.road ?? a.pedestrian ?? a.footway ?? ''
+        const city = a.city ?? a.town ?? a.village ?? a.municipality ?? ''
+        const neigh = a.suburb ?? a.neighbourhood ?? a.city_district ?? ''
+        const short = [road ? `${road}${house ? `, ${house}` : ''}` : h.name, neigh, city, a.state].filter(Boolean).join(', ')
+        return { label: short || String(h.display_name ?? ''), full: String(h.display_name ?? ''), lat: Number(h.lat), lon: Number(h.lon), precise, importance: Number(h.importance ?? 0) }
+      })
       .filter((h) => h.label && Number.isFinite(h.lat) && Number.isFinite(h.lon))
+      // endereços com número exato primeiro; depois por relevância do Nominatim
+      .sort((x, y) => Number(y.precise) - Number(x.precise) || y.importance - x.importance)
+      .slice(0, 6)
   } catch {
     throw new HttpError(502, 'Serviço de busca de endereço indisponível no momento.')
   }

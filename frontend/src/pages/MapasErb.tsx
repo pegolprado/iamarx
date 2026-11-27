@@ -208,15 +208,20 @@ function MarkForm({ draft, onSave, onDelete, onClose }: { draft: Draft; onSave: 
                     key={i}
                     type="button"
                     onClick={() => pickHit(h)}
-                    className="block w-full border-b border-line px-3 py-2 text-left text-[12.5px] last:border-0 hover:bg-accent/10"
+                    title={h.full ?? h.label}
+                    className="flex w-full items-center gap-2 border-b border-line px-3 py-2 text-left text-[12.5px] last:border-0 hover:bg-accent/10"
                   >
-                    {h.label}
+                    <span className="min-w-0 flex-1 truncate">{h.label}</span>
+                    {h.precise && <span className="shrink-0 rounded-full bg-ok/15 px-1.5 py-0.5 text-[10px] font-medium text-ok">nº exato</span>}
                   </button>
                 ))}
               </div>
             )}
           </div>
-          <p className="mt-1 text-[11px] text-faint">Busca no OpenStreetMap. Escolha um resultado para preencher as coordenadas; depois ajuste o nome, o ícone e a cor.</p>
+          <p className="mt-1 text-[11px] text-faint">
+            Inclua o número para cair no ponto exato (ex.: <span className="text-muted">Rua Vergueiro, 1571, São Paulo</span>). Busca no OpenStreetMap; escolha um resultado para
+            preencher as coordenadas e depois ajuste o nome, o ícone e a cor.
+          </p>
         </div>
         <label className="block">
           <span className="label">Nome *</span>
@@ -734,7 +739,6 @@ export function ErbMapsEditor({ initial, standalone }: { initial: SharedMap | nu
               <div className="absolute top-9 left-0 z-[700] w-56 rounded-[8px] border border-line-2 bg-glass p-1 text-[13px] shadow-lg">
                 {(
                   [
-                    ['Endereço (buscar)', () => setDraft(newDraft(null, null, 'local', marks.length + 1))],
                     ['Ponto (digitar)', () => setDraft(newDraft(null, null, 'outro', marks.length + 1))],
                     ['Antena / ERB (digitar)', () => setDraft(newDraft(null, null, 'erb', marks.length + 1))],
                     ['Ponto — tocar no mapa', () => setPicking('outro')],
