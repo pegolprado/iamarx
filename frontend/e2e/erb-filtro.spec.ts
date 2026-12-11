@@ -17,6 +17,8 @@ test('Mapas ERB: filtro por dia e hora recorta os eventos e atualiza o link', as
   test.setTimeout(120000)
   await page.goto('/erb')
   await page.setInputFiles('input[type=file][accept=".xlsx,.csv,.txt"]', { name: 'extrato.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV, 'utf-8') })
+  // a planilha não traz distância/abertura: segue no padrão
+  await page.getByRole('dialog', { name: 'Setor das ERBs' }).getByRole('button', { name: 'Seguir no padrão' }).click({ timeout: 20000 })
   if (await page.locator('button[aria-label="Abrir painel"]').isVisible()) await page.click('button[aria-label="Abrir painel"]')
 
   // a seção de filtro aparece com os dias disponíveis

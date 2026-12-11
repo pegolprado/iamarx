@@ -451,8 +451,9 @@ export function useErbDoc(initial: SharedMap | null, urlPath: string | null) {
       toast.success(`${fmtInt(r.rows)} linhas lidas: ${fmtInt(r.points.length)} ERBs${r.marks.length ? ` e ${r.marks.length} pontos` : ''}.`, {
         description: r.skipped ? `${r.skipped} linhas sem coordenadas válidas foram ignoradas.` : undefined,
       })
-      // extrato de operadora (Pretérita) não traz distância/abertura: oferece seguir no padrão ou editar
-      if (r.cdr && r.points.length) setSectorPrompt(true)
+      // a planilha não trouxe distância/abertura do setor (a maioria não traz): oferece seguir no
+      // padrão (1000 m / 120°) ou editar antes de desenhar
+      if (r.points.length && r.radius == null) setSectorPrompt(true)
     } catch (x: any) {
       toast.error(x?.message ?? 'Não foi possível ler a planilha.')
     } finally {

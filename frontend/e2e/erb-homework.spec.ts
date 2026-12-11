@@ -15,6 +15,8 @@ test('Mapas ERB: residência×trabalho e link curto', async ({ page, browser }) 
   test.setTimeout(120000)
   await page.goto('/erb')
   await page.setInputFiles('input[type=file][accept=".xlsx,.csv,.txt"]', { name: 'extrato.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV, 'utf-8') })
+  // a planilha não traz distância/abertura: segue no padrão
+  await page.getByRole('dialog', { name: 'Setor das ERBs' }).getByRole('button', { name: 'Seguir no padrão' }).click({ timeout: 20000 })
   // selos de provável residência e trabalho
   await expect(page.locator('.hw-badge.hw-home')).toBeVisible({ timeout: 20000 })
   await expect(page.locator('.hw-badge.hw-work')).toBeVisible()
