@@ -21,6 +21,7 @@ import {
   Upload,
 } from 'lucide-react'
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { MarxLogo } from '../components/brand'
 import { LocationMap, markHex } from '../components/LocationMap'
 import { exportSheet } from '../lib/erbSheet'
 import { exportMapPdf, renderMapImage } from '../lib/mapImage'
@@ -421,9 +422,9 @@ export function ErbApp({ initial }: { initial: SharedMap | null }) {
       >
         <header className="flex items-center gap-3 bg-gradient-to-r from-blue-700 to-blue-600 px-4 py-3 text-[#fff]">
           <img src="/icon-192.png" alt="" className="h-9 w-9 rounded-full ring-2 ring-white/70" />
-          <div className="min-w-0 flex-1">
-            <div className="text-[16px] leading-tight font-semibold">MARX Mapas ERB</div>
-            <div className="text-[11.5px] text-blue-100">Antenas, setores e pontos no mapa</div>
+          <div className="min-w-0 flex-1 leading-none">
+            <MarxLogo className="h-[16px]" alt="MARX" />
+            <div className="mt-1.5 text-[11.5px] text-blue-100">Mapas ERB · antenas, setores e pontos</div>
           </div>
           <button className="rounded-md p-1.5 hover:bg-[#fff]/15" onClick={() => setHelp(true)} aria-label="Como usar" title="Como usar">
             <Info className="h-5 w-5" />
