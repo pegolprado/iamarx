@@ -41,34 +41,47 @@ export const INVMARX_TOOLS = [
   },
 ]
 
-/** INVMARX: ferramentas no modelo do INVTECH, separadas do restante do sistema para teste. */
+/** INVMARX: central de ferramentas — lançador enxuto (lista com índice, ícone e abertura). */
 export default function InvmarxHub() {
   return (
-    <div>
-      <header className="mb-6 border-b border-line pb-5">
-        <div className="eyebrow">Ferramentas</div>
-        <h1 className="mt-1.5 flex items-center gap-[3px] text-[22px] leading-none font-semibold text-white" aria-label="INVMARX">
-          <span className="tracking-[0.02em]">INV</span>
-          <MarxLogo className="h-[17px]" alt="" />
-        </h1>
-        <p className="mt-2 max-w-3xl text-[13.5px] text-muted">
-          Ferramentas diretas: envie os arquivos e o resultado aparece. Tudo é processado no seu navegador e nada é guardado.
-        </p>
+    <div className="max-w-5xl">
+      <header className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+        <div>
+          <div className="eyebrow text-faint">Estação de trabalho</div>
+          <h1 className="mt-2 flex items-center gap-[3px] text-[26px] leading-none font-semibold text-white" aria-label="INVMARX">
+            <span className="tracking-[0.02em]">INV</span>
+            <MarxLogo className="h-[20px]" alt="" />
+          </h1>
+          <p className="mt-2.5 max-w-2xl text-[13.5px] leading-relaxed text-muted">
+            Selecione uma ferramenta. Os arquivos são processados no seu navegador e nada é guardado — ao sair, tudo é apagado.
+          </p>
+        </div>
+        <div className="font-mono text-[11px] tracking-[0.08em] text-faint">
+          {INVMARX_TOOLS.length.toString().padStart(2, '0')} <span className="text-muted">FERRAMENTAS</span>
+        </div>
       </header>
-      <div className="grid gap-3 md:grid-cols-2">
-        {INVMARX_TOOLS.map((t) => (
-          <Link key={t.to} to={t.to} className="group card card-hover flex gap-3.5 p-4">
-            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border [&>svg]:h-4 [&>svg]:w-4 ${t.tone}`}>{t.icon}</span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center justify-between gap-2 text-[14px] font-semibold text-white">
-                {t.title}
-                <ChevronRight className="h-4 w-4 shrink-0 text-faint transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-muted" />
-              </span>
-              <span className="mt-1 block text-[13px] leading-relaxed text-muted">{t.text}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
+
+      <ul className="overflow-hidden rounded-xl border border-line">
+        {INVMARX_TOOLS.map((t, i) => {
+          const ic = t.tone.split(' ')[0] // text-ok / text-teal / text-accent / text-amber / text-violet
+          return (
+            <li key={t.to}>
+              <Link to={t.to} className="group relative flex items-center gap-4 border-b border-line bg-panel/30 px-4 py-4 transition-colors duration-150 last:border-0 hover:bg-panel-2/60">
+                <span className="absolute top-3 bottom-3 left-0 w-[2.5px] rounded-full bg-accent opacity-0 transition-opacity duration-150 group-hover:opacity-100" aria-hidden="true" />
+                <span className="hidden w-7 shrink-0 text-center font-mono text-[12px] text-faint tabular-nums sm:block">{(i + 1).toString().padStart(2, '0')}</span>
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[9px] border border-line bg-panel-2 [&>svg]:h-[18px] [&>svg]:w-[18px] ${ic}`}>{t.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14.5px] font-semibold text-white">{t.title}</span>
+                  <span className="mt-0.5 block text-[12.5px] leading-relaxed text-muted">{t.text}</span>
+                </span>
+                <span className="hidden shrink-0 items-center gap-1 font-mono text-[11px] tracking-[0.06em] text-faint transition-colors group-hover:text-accent sm:flex">
+                  ABRIR <ChevronRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
       <div className="mt-5">
         <Notice tone="teal">Os resultados ficam só nesta aba do navegador. Exporte em Excel ou HTML o que precisar guardar.</Notice>
       </div>
