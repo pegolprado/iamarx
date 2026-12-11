@@ -55,6 +55,41 @@ function Section({ title, right, children }: { title: string; right?: ReactNode;
   )
 }
 
+/** Perguntado após importar uma planilha sem distância/abertura: seguir no padrão (1000 m / 120°) ou editar. */
+function SectorPrompt({ radius, beam, onApply, onClose }: { radius: number; beam: number; onApply: (r: number, b: number) => void; onClose: () => void }) {
+  const [r, setR] = useState(String(radius))
+  const [b, setB] = useState(String(beam))
+  const apply = (rr: string, bb: string) => onApply(Math.min(50000, Math.max(50, Math.round(+rr) || 1000)), Math.min(360, Math.max(5, Math.round(+bb) || 120)))
+  return (
+    <div className="fixed inset-0 z-[1100] grid place-items-center bg-black/50 p-3" onMouseDown={onClose}>
+      <div className="w-full max-w-sm rounded-xl bg-[#fff] p-4 text-gray-900 shadow-2xl" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label="Setor das ERBs">
+        <div className="mb-1 text-[15px] font-semibold">Setor das ERBs</div>
+        <p className="mb-3 text-[12.5px] leading-snug text-gray-600">
+          A planilha não traz a distância e a abertura do setor. Siga no padrão (1000 m / 120°) ou ajuste os valores para o alcance real da antena.
+        </p>
+        <div className="flex gap-3">
+          <label className="flex-1">
+            <span className="mb-1 block text-[11.5px] font-medium text-gray-500">Distância (m)</span>
+            <input autoFocus type="number" min={50} max={50000} step={50} value={r} onChange={(e) => setR(e.target.value)} className="h-9 w-full !border-gray-300 !bg-[#fff] text-[13px] !text-gray-900" />
+          </label>
+          <label className="flex-1">
+            <span className="mb-1 block text-[11.5px] font-medium text-gray-500">Abertura (°)</span>
+            <input type="number" min={5} max={360} step={5} value={b} onChange={(e) => setB(e.target.value)} className="h-9 w-full !border-gray-300 !bg-[#fff] text-[13px] !text-gray-900" />
+          </label>
+        </div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <button className="h-9 rounded-md border border-gray-300 px-3 text-[13px] text-gray-700 hover:bg-gray-50" onClick={() => apply('1000', '120')}>
+            Seguir no padrão
+          </button>
+          <button className="h-9 rounded-md bg-blue-600 px-3 text-[13px] font-medium text-[#fff] hover:bg-blue-700" onClick={() => apply(r, b)}>
+            Aplicar
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /**
  * MARX Mapas ERB — site público (erb.iamarx.com.br): o mapa ocupa a tela; a seta azul abre o
  * painel com entrada de dados, pontos, exportação e o link curto da análise.
@@ -84,6 +119,9 @@ export function ErbApp({ initial }: { initial: SharedMap | null }) {
     view,
     radius,
     beam,
+    setSector,
+    sectorPrompt,
+    setSectorPrompt,
     towers,
     path,
     withTimes,
@@ -462,6 +500,52 @@ export function ErbApp({ initial }: { initial: SharedMap | null }) {
             )}
           </Section>
 
+          {base.points.length > 0 && (
+            <Section
+              title="Setor das ERBs"
+              right={
+                radius === 1000 && beam === 120 ? (
+                  <span className="text-[11px] text-gray-400">padrão</span>
+                ) : (
+                  <button className="text-[12px] font-medium text-blue-600 hover:underline" onClick={() => setSector(1000, 120)}>
+                    padrão
+                  </button>
+                )
+              }
+            >
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="block">
+                  <span className="mb-1 block text-[11.5px] font-medium text-gray-500">Distância (m)</span>
+                  <input
+                    type="number"
+                    min={50}
+                    max={50000}
+                    step={50}
+                    value={radius}
+                    onChange={(e) => setSector(Math.min(50000, Math.max(50, Math.round(+e.target.value) || 1000)), beam)}
+                    className="h-9 w-28 !border-gray-300 !bg-[#fff] text-[13px] !text-gray-900"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-[11.5px] font-medium text-gray-500">Abertura (°)</span>
+                  <input
+                    type="number"
+                    min={5}
+                    max={360}
+                    step={5}
+                    value={beam}
+                    onChange={(e) => setSector(radius, Math.min(360, Math.max(5, Math.round(+e.target.value) || 120)))}
+                    className="h-9 w-28 !border-gray-300 !bg-[#fff] text-[13px] !text-gray-900"
+                  />
+                </label>
+              </div>
+              <p className="mt-2 text-[11px] leading-snug text-gray-500">
+                Vale para todas as antenas importadas. A planilha da operadora não traz distância e abertura — ajuste conforme o alcance real da antena. O mapa e o link se atualizam na
+                hora.
+              </p>
+            </Section>
+          )}
+
           {allDays.length > 0 && (
             <Section
               title="Filtrar por dia e hora"
@@ -695,6 +779,8 @@ export function ErbApp({ initial }: { initial: SharedMap | null }) {
           </p>
         </div>
       </aside>
+
+      {sectorPrompt && <SectorPrompt radius={radius} beam={beam} onApply={(r, b) => (setSector(r, b), setSectorPrompt(false))} onClose={() => setSectorPrompt(false)} />}
 
       {qr && (
         <div className="fixed inset-0 z-[1100] grid place-items-center bg-black/50 p-3" onMouseDown={() => setQr(null)}>

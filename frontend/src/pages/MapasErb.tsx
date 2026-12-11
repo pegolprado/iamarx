@@ -318,6 +318,9 @@ export function useErbDoc(initial: SharedMap | null, urlPath: string | null) {
   )
   const radius = base.radius ?? DEF_DIST
   const beam = base.beam ?? DEF_BEAM
+  // distância (m) e abertura (°) do setor das ERBs importadas (a planilha não traz esses dados)
+  const [sectorPrompt, setSectorPrompt] = useState(false)
+  const setSector = (r: number, b: number) => setBase((prev) => ({ ...prev, radius: r, beam: b }))
 
   // link único: recalculado a cada alteração (mesmo conteúdo → mesmo link)
   const [withTimes, setWithTimes] = useState(true)
@@ -448,6 +451,8 @@ export function useErbDoc(initial: SharedMap | null, urlPath: string | null) {
       toast.success(`${fmtInt(r.rows)} linhas lidas: ${fmtInt(r.points.length)} ERBs${r.marks.length ? ` e ${r.marks.length} pontos` : ''}.`, {
         description: r.skipped ? `${r.skipped} linhas sem coordenadas válidas foram ignoradas.` : undefined,
       })
+      // extrato de operadora (Pretérita) não traz distância/abertura: oferece seguir no padrão ou editar
+      if (r.cdr && r.points.length) setSectorPrompt(true)
     } catch (x: any) {
       toast.error(x?.message ?? 'Não foi possível ler a planilha.')
     } finally {
@@ -501,6 +506,9 @@ export function useErbDoc(initial: SharedMap | null, urlPath: string | null) {
     path,
     radius,
     beam,
+    setSector,
+    sectorPrompt,
+    setSectorPrompt,
     withTimes,
     setWithTimes,
     hasTimes,

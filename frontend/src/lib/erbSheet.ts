@@ -114,7 +114,7 @@ export function toIso(v: string): string | null {
 }
 
 /** `groups`: números (alvos) encontrados na coluna Alvo; cada ponto traz o índice em `g`. */
-export type SheetImport = { points: SitePoint[]; marks: MapMark[]; rows: number; skipped: number; radius: number | null; groups: string[] }
+export type SheetImport = { points: SitePoint[]; marks: MapMark[]; rows: number; skipped: number; radius: number | null; groups: string[]; cdr?: boolean }
 
 /**
  * Detecta e lê um extrato de chamadas da operadora (ex.: Vivo "Relatório de chamadas" + "Endereço
@@ -138,7 +138,7 @@ function tryOperatorCdr(buf: Uint8Array, fileName: string): SheetImport | null {
   // registros que não puderam ser plotados (célula sem coordenada ou sem célula): contagem honesta
   const skipped = cdr.events.filter((e) => !e.cgi || !cdr.erbs.get(e.cgi)?.found).length
   const target = cdr.target || fileName.replace(/\.[^.]+$/, '')
-  return { points, marks: [], rows: cdr.events.length, skipped, radius: null, groups: [target] }
+  return { points, marks: [], rows: cdr.events.length, skipped, radius: null, groups: [target], cdr: true }
 }
 
 /**

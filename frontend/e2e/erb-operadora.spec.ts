@@ -35,13 +35,32 @@ test('Mapas ERB público: importa extrato da operadora e plota as ERBs', async (
   const buf = await workbook()
   await page.setInputFiles('input[type=file][accept=".xlsx,.csv,.txt"]', { name: 'consulta.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: buf })
 
-  // antenas plotadas no mapa (setor/azimute) e grupo com o número da linha
-  await expect(page.locator('.leaflet-interactive, .leaflet-marker-icon').first()).toBeVisible({ timeout: 25000 })
+  // pergunta a distância/abertura do setor (a planilha não traz esses dados)
+  const dialog = page.getByRole('dialog', { name: 'Setor das ERBs' })
+  await expect(dialog).toBeVisible({ timeout: 25000 })
+  // edita a distância e aplica
+  await dialog.getByLabel('Distância (m)').fill('2000')
+  await dialog.getByLabel('Abertura (°)').fill('90')
+  await dialog.getByRole('button', { name: 'Aplicar' }).click()
+  await expect(dialog).toBeHidden()
+
+  // antenas plotadas no mapa e grupo com o número da linha
+  await expect.poll(async () => page.locator('.leaflet-marker-icon').count(), { timeout: 25000 }).toBeGreaterThan(0)
   await expect(page.getByText('11999990000').first()).toBeVisible()
+  // o controle fixo do setor reflete os valores aplicados
+  const sectorSection = page.locator('section', { has: page.getByText('Setor das ERBs') })
+  await expect(sectorSection.getByLabel('Distância (m)')).toHaveValue('2000')
+  await expect(sectorSection.getByLabel('Abertura (°)')).toHaveValue('90')
   // o filtro por dia e hora (dos horários dos eventos) aparece
   await expect(page.getByText('Filtrar por dia e hora')).toBeVisible()
   // gera o link da análise
   await expect.poll(async () => page.getByLabel('Link desta análise').inputValue(), { timeout: 20000 }).toContain('#')
+
+  // mudar para o padrão pelo controle fixo altera o link (setor muda)
+  const link1 = await page.getByLabel('Link desta análise').inputValue()
+  await sectorSection.getByRole('button', { name: 'padrão' }).click()
+  await expect(sectorSection.getByLabel('Distância (m)')).toHaveValue('1000')
+  await expect.poll(async () => page.getByLabel('Link desta análise').inputValue(), { timeout: 20000 }).not.toBe(link1)
 
   expect(errors, errors.join('\n')).toEqual([])
 })
