@@ -60,7 +60,7 @@ function FeatureModule({ m, o, accent, grid }: { m: ModuleDef; o: OpsSummary; ac
         />
       )}
       <div className="relative flex items-start justify-between gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-[9px] border border-accent/30 bg-petrol text-accent shadow-[0_0_22px_-10px_rgba(0,217,245,0.9)] [&>svg]:h-[22px] [&>svg]:w-[22px]">
+        <span className="grid h-11 w-11 place-items-center rounded-[9px] border border-accent/30 bg-petrol text-accent [&>svg]:h-[22px] [&>svg]:w-[22px]">
           {m.icon}
         </span>
         <StateTag ready={st.ready} label={st.label} warn={m.key === 'reports' && o.alertsPending > 0} />
@@ -86,7 +86,7 @@ function FeatureModule({ m, o, accent, grid }: { m: ModuleDef; o: OpsSummary; ac
 function RowModule({ m, o }: { m: ModuleDef; o: OpsSummary }) {
   const st = moduleState(m.key, o)
   return (
-    <Link to={to(m)} className="group flex flex-1 items-start gap-3.5 px-4 py-3.5 transition-colors duration-150 hover:bg-[rgba(0,217,245,0.04)]">
+    <Link to={to(m)} className="group flex flex-1 items-start gap-3.5 px-4 py-3.5 transition-colors duration-150 hover:bg-[rgba(61,155,192,0.04)]">
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] border border-line bg-petrol text-muted transition-colors group-hover:border-accent/40 group-hover:text-accent [&>svg]:h-[18px] [&>svg]:w-[18px]">
         {m.icon}
       </span>
@@ -215,7 +215,7 @@ export default function Dashboard() {
       <div className="grid gap-4 xl:grid-cols-12">
         <section className="card relative flex flex-col overflow-hidden xl:col-span-8">
           <div
-            className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(0,217,245,0.12),transparent_65%)]"
+            className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(61,155,192,0.12),transparent_65%)]"
             aria-hidden="true"
           />
           <div className="relative mb-5 flex flex-wrap items-start justify-between gap-4 px-5 pt-5">

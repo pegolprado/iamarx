@@ -4,10 +4,10 @@ import type { ReactNode, RefObject } from 'react'
 
 /** Fundo dos grafos: grade técnica discreta sobre preto azulado. */
 export const GRAPH_BG =
-  'bg-[#05090d] [background-image:radial-gradient(circle_at_50%_40%,rgba(0,217,245,0.07),transparent_60%),linear-gradient(rgba(95,150,180,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(95,150,180,0.05)_1px,transparent_1px)] [background-size:auto,28px_28px,28px_28px]'
+  'bg-[#05090d] [background-image:radial-gradient(circle_at_50%_40%,rgba(61,155,192,0.07),transparent_60%),linear-gradient(rgba(95,150,180,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(95,150,180,0.05)_1px,transparent_1px)] [background-size:auto,28px_28px,28px_28px]'
 
 export const GRAPH_COLORS = {
-  target: '#00d9f5',
+  target: '#3d9bc0',
   common: '#e7aa4b',
   contact: '#3d6578',
   contactAlt: '#00d68f',
@@ -32,7 +32,7 @@ export function hoverFocus(cy: Core) {
 /** Estilos comuns de foco/esmaecimento (acrescentar ao estilo do grafo). */
 export const FOCUS_STYLES: any[] = [
   { selector: '.faded', style: { opacity: 0.14 } },
-  { selector: 'node.focus', style: { 'underlay-color': '#00d9f5', 'underlay-opacity': 0.14, 'underlay-padding': 6, 'underlay-shape': 'ellipse' } },
+  { selector: 'node.focus', style: { 'underlay-color': '#3d9bc0', 'underlay-opacity': 0.14, 'underlay-padding': 6, 'underlay-shape': 'ellipse' } },
   { selector: 'edge.focus', style: { opacity: 1 } },
 ]
 

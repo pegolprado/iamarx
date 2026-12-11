@@ -15,7 +15,7 @@ export function PageHeader({ icon, title, subtitle, actions, badge }: { icon?: R
       <header className="mb-5 flex flex-col gap-3 rounded-[10px] border border-line bg-petrol/45 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <h1 className="flex items-center gap-2 text-[14.5px] leading-tight font-semibold text-white">
-            <span className="h-3.5 w-[2px] rounded-full bg-accent shadow-[0_0_6px_rgba(0,217,245,0.8)]" aria-hidden="true" />
+            <span className="h-3.5 w-[2px] rounded-full bg-accent" aria-hidden="true" />
             {title}
           </h1>
           {subtitle && <div className="mt-1 line-clamp-2 max-w-5xl text-[12.5px] leading-relaxed text-muted">{subtitle}</div>}
@@ -170,7 +170,7 @@ export function Loading({ label = 'Carregando…' }: { label?: string }) {
 
 export function Empty({ title = 'Nada por aqui ainda', children, icon }: { title?: string; children?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-[10px] border border-dashed border-line-2 bg-[radial-gradient(circle_at_50%_0%,rgba(0,217,245,0.06),transparent_60%)] px-6 py-12 text-center">
+    <div className="relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-[10px] border border-dashed border-line-2 bg-[radial-gradient(circle_at_50%_0%,rgba(61,155,192,0.06),transparent_60%)] px-6 py-12 text-center">
       <div className="mb-1 grid h-10 w-10 place-items-center rounded-full border border-line bg-petrol text-faint [&>svg]:!h-5 [&>svg]:!w-5">
         {icon ?? <span className="h-1.5 w-1.5 rounded-full bg-faint" />}
       </div>
@@ -249,7 +249,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
         aria-modal="true"
         aria-label={title}
         className={clsx(
-          'view-in mt-[8vh] w-full rounded-[12px] border border-line-2 bg-panel shadow-[0_0_0_1px_rgba(0,217,245,0.05),0_30px_80px_-24px_rgba(0,0,0,0.9)]',
+          'view-in mt-[8vh] w-full rounded-[12px] border border-line-2 bg-panel shadow-[0_0_0_1px_rgba(61,155,192,0.05),0_30px_80px_-24px_rgba(0,0,0,0.9)]',
           wide ? 'max-w-5xl' : 'max-w-xl',
         )}
         onMouseDown={(e) => e.stopPropagation()}

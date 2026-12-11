@@ -21,28 +21,28 @@
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --font-display: 'Montserrat', 'Inter Variable', system-ui, sans-serif;
 
-  --color-ink: #030609; /* preto profundo — fundo */
-  --color-ink-2: #080e14; /* preto azulado — barra lateral, faixas */
-  --color-petrol: #0b1721; /* azul petróleo — cabeçalhos de painel, tabelas */
-  --color-panel: #101b26; /* superfícies */
-  --color-panel-2: #152431; /* superfície elevada */
-  --color-field: #0a141d; /* campos */
-  --color-line: rgba(95, 150, 180, 0.18);
-  --color-line-2: rgba(95, 150, 180, 0.32);
-  --color-text: #e7edf3;
-  --color-muted: #9aaaba;
-  --color-faint: #64778a;
-  --color-accent: #00d9f5; /* ciano tecnológico */
-  --color-accent-2: #5ae6f8;
-  --color-cyan: #00d9f5;
-  --color-teal: #3cc8c0;
-  --color-ok: #00d68f; /* verde operacional */
-  --color-amber: #e7aa4b;
-  --color-danger: #f0646e;
-  --color-violet: #9b8cf0;
+  --color-ink: #080d12; /* fundo principal */
+  --color-ink-2: #0b1118; /* barra lateral, faixas */
+  --color-petrol: #0e1824; /* cabeçalhos de painel, tabelas */
+  --color-panel: #111923; /* superfícies */
+  --color-panel-2: #17222d; /* superfície elevada */
+  --color-field: #0c141d; /* campos */
+  --color-line: #263442; /* bordas */
+  --color-line-2: #33475b;
+  --color-text: #e5eaf0;
+  --color-muted: #91a0af;
+  --color-faint: #647688;
+  --color-accent: #3d9bc0; /* azul-petróleo sóbrio */
+  --color-accent-2: #5fb4d4;
+  --color-cyan: #37b0c2; /* ciano discreto (secundário) */
+  --color-teal: #3cc0b8;
+  --color-ok: #35b185; /* verde sóbrio */
+  --color-amber: #dfa441;
+  --color-danger: #df6a72; /* vermelho discreto */
+  --color-violet: #9488e6;
   --color-gold: #d9a84e; /* cor da marca (X do logotipo) */
-  --color-white: #f3f7fa;
-  --color-glass: rgba(8, 14, 20, 0.9); /* superfícies sobrepostas: cabeçalho, barra lateral, controles sobre mapa/grafo */
+  --color-white: #f1f6fa;
+  --color-glass: #0b1118; /* superfícies sobrepostas: cabeçalho, barra lateral, controles sobre mapa/grafo */
 
   --radius-card: 10px;
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
@@ -51,21 +51,21 @@
 
 /* valores que mudam com o tema (escuro é o padrão) */
 :root {
-  --card-bg: rgba(16, 27, 38, 0.9);
-  --card-hover-bg: rgba(20, 36, 49, 0.92);
-  --btn-primary-text: #bff6fd;
-  --btn-primary-hover-text: #e9fdff;
-  --btn-primary-bg: linear-gradient(180deg, rgba(0, 217, 245, 0.2), rgba(0, 217, 245, 0.1));
-  --scroll-thumb: #1c3140;
-  --scroll-thumb-hover: #284558;
+  --card-bg: #121b26;
+  --card-hover-bg: #17222d;
+  --btn-primary-text: #d6ecf6;
+  --btn-primary-hover-text: #eef8fc;
+  --btn-primary-bg: linear-gradient(180deg, rgba(61, 155, 192, 0.2), rgba(61, 155, 192, 0.1));
+  --scroll-thumb: #223141;
+  --scroll-thumb-hover: #30455a;
   --map-bg: #e9edf1;
-  --popup-bg: #101b26;
-  --bg-glow-1: rgba(0, 120, 160, 0.16);
-  --bg-glow-2: rgba(0, 150, 110, 0.09);
-  --bg-base-1: #050a0f;
-  --bg-base-2: #030609;
-  --bg-grid: rgba(95, 150, 180, 0.045);
-  --bg-scan: rgba(255, 255, 255, 0.012);
+  --popup-bg: #111923;
+  --bg-glow-1: rgba(40, 92, 120, 0.1);
+  --bg-glow-2: rgba(30, 86, 78, 0.05);
+  --bg-base-1: #0a1017;
+  --bg-base-2: #080d12;
+  --bg-grid: rgba(95, 150, 180, 0.04);
+  --bg-scan: transparent;
 }
 
 /* tema claro: mesmas camadas, invertidas; ciano e verde mais escuros para manter o contraste */
@@ -129,10 +129,10 @@
     font-feature-settings: 'cv11', 'ss01';
   }
   ::selection {
-    background: rgba(0, 217, 245, 0.25);
+    background: rgba(61, 155, 192, 0.25);
   }
   :focus-visible {
-    outline: 1.5px solid rgba(0, 217, 245, 0.8);
+    outline: 1.5px solid rgba(61, 155, 192, 0.8);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -159,7 +159,7 @@
   select:focus,
   textarea:focus {
     @apply border-accent/70 outline-none;
-    box-shadow: 0 0 0 3px rgba(0, 217, 245, 0.12);
+    box-shadow: 0 0 0 3px rgba(61, 155, 192, 0.12);
   }
   input:disabled,
   select:disabled,
@@ -168,12 +168,12 @@
   }
   input[type='checkbox'],
   input[type='radio'] {
-    @apply h-4 w-4 accent-[#00c2dc];
+    @apply h-4 w-4 accent-[#3d9bc0];
     padding: 0;
     box-shadow: none !important;
   }
   input[type='range'] {
-    @apply accent-[#00c2dc];
+    @apply accent-[#3d9bc0];
     padding: 0;
     border: 0;
     background: transparent;
@@ -201,7 +201,7 @@
     background-color: rgba(95, 150, 180, 0.025);
   }
   tbody tr:hover td {
-    background-color: rgba(0, 217, 245, 0.045);
+    background-color: rgba(61, 155, 192, 0.045);
   }
   tbody tr:last-child td {
     border-bottom: 0;
@@ -255,12 +255,9 @@
     transform 180ms var(--ease-ui),
     box-shadow 180ms var(--ease-ui);
   &:hover {
-    border-color: rgba(0, 217, 245, 0.38);
+    border-color: var(--color-line-2);
     background-color: var(--card-hover-bg);
-    transform: translateY(-1px);
-    box-shadow:
-      0 0 0 1px rgba(0, 217, 245, 0.06),
-      0 14px 34px -20px rgba(0, 217, 245, 0.35);
+    box-shadow: 0 10px 28px -22px rgba(0, 0, 0, 0.8);
   }
 }
 
@@ -287,11 +284,9 @@
   color: var(--btn-primary-text);
   background: var(--btn-primary-bg);
   &:hover:not(:disabled) {
-    border-color: rgba(0, 217, 245, 0.85);
+    border-color: rgba(61, 155, 192, 0.75);
     color: var(--btn-primary-hover-text);
-    box-shadow:
-      0 0 0 3px rgba(0, 217, 245, 0.1),
-      0 0 18px -4px rgba(0, 217, 245, 0.45);
+    background: linear-gradient(180deg, rgba(61, 155, 192, 0.28), rgba(61, 155, 192, 0.16));
   }
 }
 
@@ -393,7 +388,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(0, 217, 245, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(61, 155, 192, 0.55), transparent);
   animation: scan-line 1.6s var(--ease-ui) infinite;
 }
 

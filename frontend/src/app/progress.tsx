@@ -46,9 +46,9 @@ export function GlobalProgress() {
         aria-valuemax={100}
       >
         {pct !== null ? (
-          <div className="h-full bg-accent shadow-[0_0_10px_rgba(0,217,245,0.9)] transition-[width] duration-300" style={{ width: `${pct}%` }} />
+          <div className="h-full bg-accent shadow-[0_0_8px_rgba(61,155,192,0.35)] transition-[width] duration-300" style={{ width: `${pct}%` }} />
         ) : (
-          <div className="progress-indeterminate h-full w-1/3 bg-accent shadow-[0_0_10px_rgba(0,217,245,0.9)]" />
+          <div className="progress-indeterminate h-full w-1/3 bg-accent shadow-[0_0_8px_rgba(61,155,192,0.35)]" />
         )}
       </div>
       <div className="pointer-events-none fixed bottom-5 left-1/2 z-[1200] -translate-x-1/2 px-3" role="status" aria-live="polite">

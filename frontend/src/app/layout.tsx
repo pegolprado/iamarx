@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import clsx from 'clsx'
-import { Boxes, ChevronRight, Clock, EyeOff, FileText, Lock, LogOut, Menu, Monitor, Moon, Network, Radio, ScanFace, Settings, ShieldCheck, Sun, Users, X } from 'lucide-react'
+import { Boxes, ChevronRight, ChevronsLeft, ChevronsRight, Clock, EyeOff, FileText, History, Lock, LogOut, Menu, Monitor, Moon, Network, Radio, ScanFace, Settings, ShieldCheck, Sun, Users, X } from 'lucide-react'
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { NetworkBackground } from '../components/auth/NetworkBackground'
@@ -17,6 +17,32 @@ import { GlobalProgress } from './progress'
 import { setThemePref, type ThemePref, useAppliedTheme, useThemePref } from './theme'
 import { greeting, SESSION_ID, StatusDot, SystemStatus, useClock, useOps } from './system'
 
+/** Registro central da navegação por categoria. Adicionar uma ferramenta = uma linha aqui. */
+type NavTool = { to: string; icon: ReactNode; label: string; end?: boolean }
+const SIDEBAR_NAV: { title: string; to?: string; tools: NavTool[] }[] = [
+  {
+    title: 'INVMARX',
+    to: '/invmarx',
+    tools: [
+      { to: '/invmarx', end: true, icon: <Boxes />, label: 'Ferramentas INVMARX' },
+      { to: '/invmarx/whatsapp', icon: <FileText />, label: 'Bilhetagem WhatsApp' },
+      { to: '/invmarx/whatsapp-vinculos', icon: <Network />, label: 'WhatsApp — vínculos' },
+      { to: '/invmarx/extrato', icon: <Clock />, label: 'Extrato Tempo Real' },
+      { to: '/invmarx/preterita', icon: <History />, label: 'Pretérita — Operadoras' },
+      { to: '/invmarx/mapas-erb', icon: <GMap />, label: 'Mapas ERB' },
+    ],
+  },
+  {
+    title: 'MARXTOOL',
+    to: '/marxtool',
+    tools: [
+      { to: '/marxtool/secret', icon: <ShieldCheck />, label: 'Ocultar arquivo' },
+      { to: '/marxtool/compare', icon: <ScanFace />, label: 'MarxCompare' },
+      { to: '/marxtool/operadora', icon: <Radio />, label: 'MarxOperadora' },
+    ],
+  },
+]
+
 function NavItem({
   to,
   icon,
@@ -25,6 +51,7 @@ function NavItem({
   end,
   count,
   active,
+  collapsed,
 }: {
   to: string
   icon: ReactNode
@@ -33,16 +60,19 @@ function NavItem({
   end?: boolean
   count?: ReactNode
   active?: boolean
+  collapsed?: boolean
 }) {
   return (
     <NavLink
       to={to}
       end={end}
       onClick={onClick}
+      title={collapsed && typeof children === 'string' ? children : undefined}
       className={({ isActive }) =>
         clsx(
-          'group relative flex h-[30px] items-center gap-2.5 rounded-[6px] px-2.5 text-[13px] transition-colors duration-150',
-          (active ?? isActive) ? 'bg-[rgba(0,217,245,0.07)] font-medium text-white' : 'text-muted hover:bg-white/[0.03] hover:text-text',
+          'group relative flex h-[32px] items-center rounded-[6px] text-[13px] transition-colors duration-150',
+          collapsed ? 'justify-center px-0' : 'gap-2.5 px-2.5',
+          (active ?? isActive) ? 'bg-accent/10 font-medium text-white' : 'text-muted hover:bg-white/[0.03] hover:text-text',
         )
       }
     >
@@ -50,10 +80,10 @@ function NavItem({
         const on = active ?? isActive
         return (
           <>
-            {on && <span className="absolute top-1.5 bottom-1.5 -left-3 w-[2px] rounded-full bg-accent shadow-[0_0_8px_rgba(0,217,245,0.8)]" aria-hidden="true" />}
-            <span className={clsx('[&>svg]:h-[15px] [&>svg]:w-[15px]', on ? 'text-accent' : 'text-faint group-hover:text-muted')}>{icon}</span>
-            <span className="truncate">{children}</span>
-            {count !== undefined && count !== 0 && <span className="ml-auto font-mono text-[10.5px] text-faint tabular-nums">{count}</span>}
+            {on && <span className="absolute top-1.5 bottom-1.5 left-0 w-[2.5px] rounded-full bg-accent" aria-hidden="true" />}
+            <span className={clsx('[&>svg]:h-[16px] [&>svg]:w-[16px]', on ? 'text-accent' : 'text-faint group-hover:text-muted')}>{icon}</span>
+            {!collapsed && <span className="truncate">{children}</span>}
+            {!collapsed && count !== undefined && count !== 0 && <span className="ml-auto font-mono text-[10.5px] text-faint tabular-nums">{count}</span>}
           </>
         )
       }}
@@ -61,16 +91,20 @@ function NavItem({
   )
 }
 
-function NavSection({ label, children, aria }: { label: ReactNode; children: ReactNode; aria?: string }) {
+function NavSection({ label, children, aria, collapsed, first }: { label: ReactNode; children: ReactNode; aria?: string; collapsed?: boolean; first?: boolean }) {
   return (
-    <nav className="space-y-px" aria-label={aria}>
-      <div className="eyebrow flex items-center gap-2 px-2.5 pt-5 pb-1.5">{label}</div>
+    <nav className="space-y-0.5" aria-label={aria}>
+      {collapsed ? (
+        !first && <div className="mx-auto my-2 h-px w-6 bg-line" />
+      ) : (
+        <div className="eyebrow flex items-center gap-2 px-2.5 pt-5 pb-1.5">{label}</div>
+      )}
       {children}
     </nav>
   )
 }
 
-function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+function Sidebar({ onNavigate, collapsed, onToggle }: { onNavigate?: () => void; collapsed?: boolean; onToggle?: () => void }) {
   const { me } = useAuth()
   const ops = useOps()
   const initials = (me?.name ?? '?')
@@ -80,81 +114,95 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     .join('')
     .toUpperCase()
   return (
-    <div className="flex min-h-full flex-col px-3 pt-4 pb-3">
-      <Link to="/" onClick={onNavigate} className="rounded-md px-1.5 py-1 transition-colors hover:bg-white/[0.03]" aria-label="MARX Intelligence Pro — Workspace">
-        <BrandLockup />
-      </Link>
-      <div className="mt-1.5 px-1.5 font-mono text-[8.5px] tracking-[0.1em] whitespace-nowrap text-faint">INTELLIGENCE &amp; FORENSIC ANALYTICS</div>
-
-      <div className="mt-4 rounded-md border border-line bg-petrol/60 px-2.5 py-2" title="Identificador desta aba, gerado no navegador. Não é enviado ao servidor.">
-        <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.08em]">
-          <span className="text-faint">SESSÃO</span>
-          <span className="flex items-center gap-1.5 text-accent">
-            <StatusDot ok pulse /> {SESSION_ID}
-          </span>
-        </div>
-        <div className="mt-1 truncate text-[12px] text-muted">{ops.hasData ? ops.title : 'Nenhuma operação carregada'}</div>
+    <div className={clsx('flex min-h-full flex-col pt-3 pb-3', collapsed ? 'px-2' : 'px-3')}>
+      <div className={clsx('flex items-center', collapsed ? 'justify-center' : 'gap-1')}>
+        <Link to="/" onClick={onNavigate} className="rounded-md px-1 py-1 transition-colors hover:bg-white/[0.03]" aria-label="MARX Intelligence Pro — Workspace">
+          {collapsed ? <img src="/icon-192.png" alt="MARX" width={192} height={192} className="h-8 w-8 rounded-lg ring-1 ring-line" /> : <BrandLockup />}
+        </Link>
+        {onToggle && (
+          <button
+            onClick={onToggle}
+            className={clsx('hidden shrink-0 rounded-md p-1.5 text-faint transition-colors hover:bg-white/[0.04] hover:text-text lg:grid', collapsed ? 'mt-1' : 'ml-auto')}
+            aria-label={collapsed ? 'Expandir a barra lateral' : 'Recolher a barra lateral'}
+            title={collapsed ? 'Expandir' : 'Recolher'}
+          >
+            {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+          </button>
+        )}
       </div>
+      {!collapsed && <div className="mt-1.5 px-1.5 font-mono text-[8.5px] tracking-[0.1em] whitespace-nowrap text-faint">INTELLIGENCE &amp; FORENSIC ANALYTICS</div>}
 
-      <div className="flex-1">
-        <NavSection label="INVMARX">
-          <NavItem to="/invmarx" end icon={<Boxes />} onClick={onNavigate}>
-            Ferramentas INVMARX
-          </NavItem>
-          <NavItem to="/invmarx/whatsapp" icon={<FileText />} onClick={onNavigate}>
-            Bilhetagem WhatsApp
-          </NavItem>
-          <NavItem to="/invmarx/whatsapp-vinculos" icon={<Network />} onClick={onNavigate}>
-            WhatsApp — vínculos
-          </NavItem>
-          <NavItem to="/invmarx/extrato" icon={<Clock />} onClick={onNavigate}>
-            Extrato Tempo Real
-          </NavItem>
-          <NavItem to="/invmarx/mapas-erb" icon={<GMap />} onClick={onNavigate}>
-            Mapas ERB
-          </NavItem>
-        </NavSection>
-        <NavSection
-          label={
-            <Link to="/marxtool" onClick={onNavigate} className="flex-1 hover:text-muted">
-              MARXTOOL
-            </Link>
-          }
-        >
-          <NavItem to="/marxtool/secret" icon={<ShieldCheck />} onClick={onNavigate}>
-            Ocultar arquivo
-          </NavItem>
-          <NavItem to="/marxtool/compare" icon={<ScanFace />} onClick={onNavigate}>
-            MarxCompare
-          </NavItem>
-          <NavItem to="/marxtool/operadora" icon={<Radio />} onClick={onNavigate}>
-            MarxOperadora
-          </NavItem>
-        </NavSection>
+      {!collapsed && (
+        <div className="mt-4 rounded-md border border-line bg-petrol/60 px-2.5 py-2" title="Identificador desta aba, gerado no navegador. Não é enviado ao servidor.">
+          <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.08em]">
+            <span className="text-faint">SESSÃO</span>
+            <span className="flex items-center gap-1.5 text-accent">
+              <StatusDot ok pulse /> {SESSION_ID}
+            </span>
+          </div>
+          <div className="mt-1 truncate text-[12px] text-muted">{ops.hasData ? ops.title : 'Nenhuma operação carregada'}</div>
+        </div>
+      )}
+
+      <div className={clsx('flex-1', collapsed && 'mt-3')}>
+        {SIDEBAR_NAV.map((sec, i) => (
+          <NavSection
+            key={sec.title}
+            collapsed={collapsed}
+            first={i === 0}
+            aria={sec.title}
+            label={
+              sec.to ? (
+                <Link to={sec.to} onClick={onNavigate} className="flex-1 hover:text-muted">
+                  {sec.title}
+                </Link>
+              ) : (
+                sec.title
+              )
+            }
+          >
+            {sec.tools.map((t) => (
+              <NavItem key={t.to} to={t.to} end={t.end} icon={t.icon} onClick={onNavigate} collapsed={collapsed}>
+                {t.label}
+              </NavItem>
+            ))}
+          </NavSection>
+        ))}
         {me?.role === 'admin' && (
-          <NavSection label="Administração">
-            <NavItem to="/admin/usuarios" icon={<Users />} onClick={onNavigate}>
+          <NavSection label="Administração" collapsed={collapsed} aria="Administração">
+            <NavItem to="/admin/usuarios" icon={<Users />} onClick={onNavigate} collapsed={collapsed}>
               Usuários
             </NavItem>
           </NavSection>
         )}
       </div>
 
-      <div className="mt-5 space-y-1 border-t border-line pt-3">
-        <NavItem to="/configuracoes" icon={<Settings />} onClick={onNavigate}>
+      <div className={clsx('mt-5 space-y-1 border-t border-line pt-3', collapsed && 'flex flex-col items-center')}>
+        <NavItem to="/configuracoes" icon={<Settings />} onClick={onNavigate} collapsed={collapsed}>
           Configurações
         </NavItem>
-        <div className="flex items-center gap-2.5 rounded-md px-1.5 py-1.5" title={me?.email}>
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[6px] border border-line bg-panel-2 font-mono text-[10.5px] font-medium text-accent">{initials}</span>
-          <div className="min-w-0 flex-1 text-[12px] leading-tight">
-            <div className="truncate font-medium text-text">{me?.name}</div>
-            <div className="truncate text-faint">{ROLE_LABEL[me?.role ?? ''] ?? me?.role}</div>
-          </div>
-        </div>
-        <div className="flex items-center justify-between px-1.5 pt-1 font-mono text-[10px] text-faint">
-          <span>MARX v{APP_VERSION}</span>
-          <span>build local</span>
-        </div>
+        {collapsed ? (
+          <span
+            className="mt-1 grid h-8 w-8 place-items-center rounded-[6px] border border-line bg-panel-2 font-mono text-[10.5px] font-medium text-accent"
+            title={`${me?.name ?? ''} · ${ROLE_LABEL[me?.role ?? ''] ?? me?.role ?? ''}`}
+          >
+            {initials}
+          </span>
+        ) : (
+          <>
+            <div className="flex items-center gap-2.5 rounded-md px-1.5 py-1.5" title={me?.email}>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[6px] border border-line bg-panel-2 font-mono text-[10.5px] font-medium text-accent">{initials}</span>
+              <div className="min-w-0 flex-1 text-[12px] leading-tight">
+                <div className="truncate font-medium text-text">{me?.name}</div>
+                <div className="truncate text-faint">{ROLE_LABEL[me?.role ?? ''] ?? me?.role}</div>
+              </div>
+            </div>
+            <div className="flex items-center justify-between px-1.5 pt-1 font-mono text-[10px] text-faint">
+              <span>MARX v{APP_VERSION}</span>
+              <span>build local</span>
+            </div>
+          </>
+        )}
       </div>
     </div>
   )
@@ -198,7 +246,7 @@ function IntelligenceHeader({ onMenu }: { onMenu: () => void }) {
   const now = useClock()
   const first = (me?.name ?? '').split(/\s+/)[0]
   return (
-    <header className="sticky top-0 z-[800] border-b border-line bg-glass backdrop-blur-md">
+    <header className="sticky top-0 z-[800] border-b border-line bg-ink-2">
       <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
         <button className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-line bg-panel text-text lg:hidden" onClick={onMenu} aria-label="Abrir menu">
           <Menu className="h-[18px] w-[18px]" />
@@ -264,6 +312,23 @@ function IntelligenceHeader({ onMenu }: { onMenu: () => void }) {
 
 export function Shell() {
   const [open, setOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('marx_sidebar') === 'collapsed'
+    } catch {
+      return false
+    }
+  })
+  const toggleCollapsed = () =>
+    setCollapsed((v) => {
+      const next = !v
+      try {
+        localStorage.setItem('marx_sidebar', next ? 'collapsed' : 'expanded')
+      } catch {
+        /* ignora armazenamento indisponível */
+      }
+      return next
+    })
   const loc = useLocation()
   const { locked, masked } = usePrivacy()
   const theme = useAppliedTheme()
@@ -276,8 +341,13 @@ export function Shell() {
         <NetworkBackground variant={theme === 'light' ? 'opsLight' : 'ops'} />
       </div>
       <div className={clsx('relative z-[1] flex min-h-screen', locked && 'invisible')} aria-hidden={locked || undefined}>
-        <aside className="sticky top-0 hidden h-screen w-[256px] shrink-0 overflow-y-auto border-r border-line bg-glass lg:block">
-          <Sidebar />
+        <aside
+          className={clsx(
+            'sticky top-0 hidden h-screen shrink-0 overflow-x-hidden overflow-y-auto border-r border-line bg-ink-2 transition-[width] duration-200 lg:block',
+            collapsed ? 'w-[60px]' : 'w-[256px]',
+          )}
+        >
+          <Sidebar collapsed={collapsed} onToggle={toggleCollapsed} />
         </aside>
         {open && (
           <div className="fixed inset-0 z-[950] bg-[rgba(3,6,9,0.7)] backdrop-blur-[2px] lg:hidden" onClick={() => setOpen(false)}>
@@ -559,7 +629,7 @@ export function CaseLayout() {
         </nav>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex min-w-0 flex-1 items-center gap-3.5">
-            <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-[9px] border border-accent/35 icon-well text-accent shadow-[0_0_24px_-8px_rgba(0,217,245,0.6)] [&>svg]:h-[22px] [&>svg]:w-[22px]">
+            <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-[9px] border border-accent/35 icon-well text-accent [&>svg]:h-[22px] [&>svg]:w-[22px]">
               {group.icon}
             </span>
             <div className="min-w-0">

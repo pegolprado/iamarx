@@ -100,7 +100,7 @@ export function FilterBar({ value, onChange, compact, hide = [] }: { value: Even
                     className={clsx(
                       'chip !py-1.5 font-mono transition-colors',
                       draft.targets?.includes(t.number)
-                        ? 'border-accent/70 bg-accent/15 text-white shadow-[0_0_10px_-4px_rgba(0,217,245,0.8)]'
+                        ? 'border-accent/70 bg-accent/15 text-white shadow-[0_0_10px_-4px_rgba(61,155,192,0.8)]'
                         : 'border-line bg-petrol/60 text-muted hover:border-line-2 hover:text-text',
                     )}
                   >

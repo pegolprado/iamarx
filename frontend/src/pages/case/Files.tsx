@@ -106,7 +106,7 @@ export default function Files() {
       />
       {canWrite && (
         <div
-          className={`card mb-6 overflow-hidden transition-[border-color,box-shadow] duration-200 ${drag ? '!border-accent shadow-[0_0_0_3px_rgba(0,217,245,0.12),0_0_40px_-12px_rgba(0,217,245,0.6)]' : ''}`}
+          className={`card mb-6 overflow-hidden transition-[border-color,box-shadow] duration-200 ${drag ? '!border-accent shadow-[0_0_0_3px_rgba(61,155,192,0.12),0_0_40px_-12px_rgba(61,155,192,0.6)]' : ''}`}
           onDragOver={(e) => {
             e.preventDefault()
             setDrag(true)
@@ -129,10 +129,10 @@ export default function Files() {
               type="button"
               disabled={busy}
               onClick={() => input.current?.click()}
-              className={`group relative m-4 flex flex-col items-center justify-center gap-3 rounded-[10px] border border-dashed px-6 py-9 text-center transition-colors duration-200 disabled:opacity-60 ${drag ? 'border-accent bg-accent/[0.06]' : 'border-line-2 bg-[radial-gradient(circle_at_50%_20%,rgba(0,217,245,0.07),transparent_65%)] hover:border-accent/60'}`}
+              className={`group relative m-4 flex flex-col items-center justify-center gap-3 rounded-[10px] border border-dashed px-6 py-9 text-center transition-colors duration-200 disabled:opacity-60 ${drag ? 'border-accent bg-accent/[0.06]' : 'border-line-2 bg-[radial-gradient(circle_at_50%_20%,rgba(61,155,192,0.07),transparent_65%)] hover:border-accent/60'}`}
             >
               <span
-                className={`grid h-14 w-14 place-items-center rounded-full border border-accent/35 bg-petrol text-accent shadow-[0_0_30px_-10px_rgba(0,217,245,0.9)] ${busy ? 'status-dot' : ''}`}
+                className={`grid h-14 w-14 place-items-center rounded-full border border-accent/35 bg-petrol text-accent ${busy ? 'status-dot' : ''}`}
               >
                 <GIngest className="h-7 w-7" />
               </span>
