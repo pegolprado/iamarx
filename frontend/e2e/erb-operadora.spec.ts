@@ -62,5 +62,12 @@ test('Mapas ERB público: importa extrato da operadora e plota as ERBs', async (
   await expect(sectorSection.getByLabel('Distância (m)')).toHaveValue('1000')
   await expect.poll(async () => page.getByLabel('Link desta análise').inputValue(), { timeout: 20000 }).not.toBe(link1)
 
+  // dá para apagar e digitar um valor próprio no controle fixo (confirma ao sair do campo)
+  const dist = sectorSection.getByLabel('Distância (m)')
+  await dist.fill('')
+  await dist.fill('2000')
+  await dist.blur()
+  await expect(dist).toHaveValue('2000')
+
   expect(errors, errors.join('\n')).toEqual([])
 })

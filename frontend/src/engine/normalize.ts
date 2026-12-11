@@ -7,7 +7,7 @@
 import { normHeader, stripAccents } from './text'
 
 export const RULES_VERSION = '2026.10-2'
-export const APP_VERSION = '3.16.1'
+export const APP_VERSION = '3.16.2'
 
 // ------------------------------------------------------------------ números
 

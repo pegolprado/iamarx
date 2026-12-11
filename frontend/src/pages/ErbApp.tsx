@@ -55,6 +55,62 @@ function Section({ title, right, children }: { title: string; right?: ReactNode;
   )
 }
 
+/**
+ * Campos de Distância (m) e Abertura (°) do setor. Usa estado de texto local e só confirma (com
+ * limites) ao sair do campo ou com Enter — assim dá para apagar e digitar livremente sem o valor
+ * ser "travado" a cada tecla.
+ */
+function SectorControls({ radius, beam, onChange }: { radius: number; beam: number; onChange: (r: number, b: number) => void }) {
+  const [r, setR] = useState(String(radius))
+  const [b, setB] = useState(String(beam))
+  useEffect(() => setR(String(radius)), [radius])
+  useEffect(() => setB(String(beam)), [beam])
+  const commitR = () => {
+    const v = Math.min(50000, Math.max(50, Math.round(+r) || 1000))
+    setR(String(v))
+    onChange(v, beam)
+  }
+  const commitB = () => {
+    const v = Math.min(360, Math.max(5, Math.round(+b) || 120))
+    setB(String(v))
+    onChange(radius, v)
+  }
+  return (
+    <div className="flex flex-wrap items-end gap-3">
+      <label className="block">
+        <span className="mb-1 block text-[11.5px] font-medium text-gray-500">Distância (m)</span>
+        <input
+          type="number"
+          inputMode="numeric"
+          min={50}
+          max={50000}
+          step={50}
+          value={r}
+          onChange={(e) => setR(e.target.value)}
+          onBlur={commitR}
+          onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.currentTarget.blur())}
+          className="h-9 w-28 !border-gray-300 !bg-[#fff] text-[13px] !text-gray-900"
+        />
+      </label>
+      <label className="block">
+        <span className="mb-1 block text-[11.5px] font-medium text-gray-500">Abertura (°)</span>
+        <input
+          type="number"
+          inputMode="numeric"
+          min={5}
+          max={360}
+          step={5}
+          value={b}
+          onChange={(e) => setB(e.target.value)}
+          onBlur={commitB}
+          onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.currentTarget.blur())}
+          className="h-9 w-28 !border-gray-300 !bg-[#fff] text-[13px] !text-gray-900"
+        />
+      </label>
+    </div>
+  )
+}
+
 /** Perguntado após importar uma planilha sem distância/abertura: seguir no padrão (1000 m / 120°) ou editar. */
 function SectorPrompt({ radius, beam, onApply, onClose }: { radius: number; beam: number; onApply: (r: number, b: number) => void; onClose: () => void }) {
   const [r, setR] = useState(String(radius))
@@ -513,32 +569,7 @@ export function ErbApp({ initial }: { initial: SharedMap | null }) {
                 )
               }
             >
-              <div className="flex flex-wrap items-end gap-3">
-                <label className="block">
-                  <span className="mb-1 block text-[11.5px] font-medium text-gray-500">Distância (m)</span>
-                  <input
-                    type="number"
-                    min={50}
-                    max={50000}
-                    step={50}
-                    value={radius}
-                    onChange={(e) => setSector(Math.min(50000, Math.max(50, Math.round(+e.target.value) || 1000)), beam)}
-                    className="h-9 w-28 !border-gray-300 !bg-[#fff] text-[13px] !text-gray-900"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1 block text-[11.5px] font-medium text-gray-500">Abertura (°)</span>
-                  <input
-                    type="number"
-                    min={5}
-                    max={360}
-                    step={5}
-                    value={beam}
-                    onChange={(e) => setSector(radius, Math.min(360, Math.max(5, Math.round(+e.target.value) || 120)))}
-                    className="h-9 w-28 !border-gray-300 !bg-[#fff] text-[13px] !text-gray-900"
-                  />
-                </label>
-              </div>
+              <SectorControls radius={radius} beam={beam} onChange={setSector} />
               <p className="mt-2 text-[11px] leading-snug text-gray-500">
                 Vale para todas as antenas importadas. A planilha da operadora não traz distância e abertura — ajuste conforme o alcance real da antena. O mapa e o link se atualizam na
                 hora.
